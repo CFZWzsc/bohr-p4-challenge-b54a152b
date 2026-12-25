@@ -1,0 +1,18 @@
+package_name: prose-shield-router
+schema_version: "1.0.0"
+language_runtime: python3
+dependencies:
+  mandatory:
+    - python>=3.10
+  optional_graceful:
+    - pymupdf
+    - pypdf
+cli_entrypoint: bin/shield_cli.py
+safe_smoke_wrapper: scripts/run_skill_safe.py
+sandbox_paths:
+  input_root: /input
+  scratch_root: /app/work
+  deliverable_root: /app/output
+limits:
+  result_json_max_bytes: 22528
+  offline_only: true
