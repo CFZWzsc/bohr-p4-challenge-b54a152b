@@ -1,18 +1,21 @@
-package_name: prose-shield-router
-schema_version: "1.0.0"
-language_runtime: python3
-dependencies:
-  mandatory:
-    - python>=3.10
-  optional_graceful:
-    - pymupdf
+schema_version: 1
+skill_name: taolun-prose-guard
+runtime:
+  python: ">=3.10"
+  network_required: false
+  external_credentials_required: false
+  stdlib_only: true
+  optional_pdf_backends:
     - pypdf
-cli_entrypoint: bin/shield_cli.py
-safe_smoke_wrapper: scripts/run_skill_safe.py
-sandbox_paths:
-  input_root: /input
-  scratch_root: /app/work
-  deliverable_root: /app/output
-limits:
-  result_json_max_bytes: 22528
-  offline_only: true
+    - fitz
+entrypoints:
+  brief: scripts/taolun_cli.py brief
+  check: scripts/taolun_cli.py check --autofix
+  selftest: scripts/taolun_cli.py selftest
+  smoke_adapter: scripts/run_skill_safe.py
+references:
+  - references/epistemic_matrix.md
+  - references/boundary_preservation.md
+  - references/delivery_protocol.md
+samples:
+  - samples/biochar_field_dw01

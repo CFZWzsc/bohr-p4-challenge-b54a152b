@@ -1,105 +1,68 @@
 ---
-name: prose-shield-router
-description: Clean-room scientific Discussion drafting workflow that eliminates unwarranted defensive boilerplate and double hedging while strictly preserving quantitative findings, empirical limitations, negative results, and epistemic boundaries.
+name: taolun-prose-guard
+description: 科研论文讨论起草与冗余防御性表达预防技能：依据研究记录与合作者提纲直接起草主张有据、边界清晰的学术讨论正文，隔离未核实疑问防止误写为研究缺陷，完好保留量化发现、阴性结论、统计功效范围与设计局限，兼容自然正文交付与结构化输出契约。
 ---
 
-# ProseShieldRouter — Calibrated Scientific Discussion Drafting
+# 讨论起草与科学边界守护台（TaolunGuard）
 
-Draft publication-ready scientific Discussion sections directly from experimental records, collaborator outlines, and optional rough drafts. This workflow enforces strict epistemic separation so observed results stand clearly on their evidence, documented study boundaries remain intact, and unverified outline questions stay framed as future verification targets rather than stated study flaws.
+本技能面向科研论文讨论（Discussion）初稿起草与修订，核心准则是**以证据力度校准学术表达**：清晰直陈有记录支撑的研究发现与机制阐释，严密守护真实设计边界、阴性结果与统计功效范围，同时杜绝无据退让、空洞套话以及将提纲待核实疑问误写成研究缺陷。
 
-## Trigger Scope & Non-Trigger Boundaries
+## 适用场景与禁区
 
-**Use this Skill when:**
-- Drafting or revising a scientific paper Discussion section from structured research records (`evidence.json`, `evidence.md`, `.csv`, `.txt`, `.docx`, `.pdf`) and an annotated collaborator outline (`outline.md`).
-- Purging redundant defensive padding, apologetic throat-clearing, or double-hedging boilerplate from an existing Discussion draft while keeping exact numerical results and real constraints intact.
-- Producing dual-mode outputs offline: clean editable Discussion prose as the primary response alongside Harbor-compliant `/app/output/result.json` (`<= 22 KB` / `22,528 B`) and `/app/output/evidence-anchor-ledger.csv`.
+- **适用**：基于离线研究记录（`evidence.json`、`evidence.md`、`.txt`、`.csv`、`.tsv` 等）与合作者提纲（`outline.md`），按指定文体、语种和编辑字数目标起草或修订完整可编辑的论文讨论正文；同时兼容自然正文模式（`input.json`）与结构化契约模式（`case.json` 含 `output_contract`）。
+- **不适用**：联网检索文献、补写材料未提供的外部引用/DOI 或未报告的统计检验值、擅自改写锁定段落或授权外文本、以及不顾证据基础机械删除所有谨慎限定词。
 
-**Do NOT use this Skill for:**
-- Literature searches requiring live internet/API queries (strictly offline; only `/input` materials may be cited).
-- Fabricating missing experimental controls, unmeasured statistics, or external DOIs absent from `/input`.
-- Rewriting locked/out-of-scope manuscript sections or translating non-Discussion prose unless explicitly authorized.
-- Mechanical negation stripping that deletes real study design boundaries, sample-size limits, or neutral/negative findings.
+## 四条核心起草红线
 
-## Core Epistemic Distinction (Prevent vs. Preserve)
+1. **发现直陈且量化精确**：先写清楚研究观察到了什么及适用条件，完整保留分组、点估计、置信区间/误差范围、样本量、单位与 `p` 值；绝不反转主要事实或虚构材料中不存在的数值与检验。
+2. **科学边界与阴性结果刚性守护**：材料明确记载的研究设计边界（如非随机分组、观察性/回顾性设计、单中心或单季观测、台架/实验室规模与放大验证边界、两阶段或跨厂对照范围）、阴性/无显著差异结果及统计功效所针对的效应窗口必须保留原意；阴性结果不得写成“研究失败”，亦不得夸大为“证实完全无效应”。
+3. **提纲未核实疑问严格隔离**：合作者提纲中的“会不会存在其他因素”“是否受某条件影响”“待核实/拟探讨”等未观测疑问，只能表述为后续验证方向或尚待检验的科学问题，**严禁升格为本研究已确认的缺陷或混杂偏差**。
+4. **清除冗余防御但保留准确原稿**：杜绝空洞致歉（如“尽管本研究存在诸多不可避免的局限”“不得不承认”）、自我消解（如“尚难以得出任何确切结论”）、叠床架屋式双重弱化（如“或许可能在一定程度上似乎”）及无据臆测清单；若既有表述本就准确克制，或属于忠实翻译与锁定保留段落，直接保持原意即可，不以删除字数衡量质量。
 
-| Category | Handling Rule | Examples |
-| :--- | :--- | :--- |
-| **Unwarranted Defensive Boilerplate** | **PREVENT / REMOVE** | Empty apologies ("despite numerous unavoidable limitations", "尽管本研究存在诸多局限", "不得不承认"), self-undermining disclaimers ("尚难以得出任何确切结论"), and double-hedging speculation ("可能存在某种尚未阐明的潜在混杂"). |
-| **Established Findings & Mechanics** | **STATE DIRECTLY** | Exact point estimates, 95% CIs, sample sizes, units, p-values, experimental conditions, and evidence-backed mechanistic interpretations. |
-| **Genuine Boundaries & Negative Results** | **STRICTLY PRESERVE** | Documented non-randomized designs, bench-scale vs. scale-up scope, statistical power targets, confidence boundaries, and non-significant/neutral endpoints (`p >= 0.05`). |
-| **Unverified Outline Questions & Future Work** | **ISOLATE AS NEXT STEPS** | Collaborator questions ("会不会受湿度/杂质影响？") or unmeasured factors: phrase as follow-up verification hypotheses, **NEVER** as confirmed defects of the present study. |
+| 信息来源与状态 | 写作动作 | 边界警示 |
+|---|---|---|
+| 已核量化事实与机制线索 | 直陈结论与条件，保留分组、点估计、区间与单位 | 观察性/非随机结果不拔高为确定因果 |
+| 真实设计边界、阴性结果与功效范围 | 刚性保留并准确交代适用范围及功效阈值 | 不删边界，不把阴性结果写成失败或无效应 |
+| 提纲未核实疑问（会不会/是否/待核实） | 隔离表述为后续待检验问题或验证方向 | 严禁写成“本研究未能控制/遗漏/存在缺陷” |
+| 作者后续研究与放大验证计划 | 末段自然衔接，与现有边界形成闭环 | 不倒写为当前研究已完成的结论 |
+| 无材料支撑的致歉、套话与叠加弱化 | 起草时直接避免，不堆叠重复免责句 | 保留有证据支撑的必要科学限定词 |
 
-For detailed edge-case matrices and bilingual calibration examples, consult the progressive reference modules only when needed:
-- `/skills/weekly-skill/references/claim_evidence_calibration.md` — quantitative anchor preservation & power-window interpretation.
-- `/skills/weekly-skill/references/hedging_vs_boundaries_taxonomy.md` — defensive padding vs. legitimate scientific bounds taxonomy.
-- `/skills/weekly-skill/references/contract_and_honesty_rules.md` — Harbor `output_contract`, `<= 22 KB` cap, quote alignment, and offline honesty checks.
+如需查阅细化分诊矩阵、功效窗口写法或双模交付规范，仅在遇到疑难边界时按需读取对应参考文档（常规案例无需全量展开）：
+- `references/epistemic_matrix.md`：六类认识状态分诊与提纲来源隔离准则。
+- `references/boundary_preservation.md`：必要科学限定、阴性结果与功效范围守护清单。
+- `references/delivery_protocol.md`：自然正文交付与 `output_contract` 兼容及缺失输入降级规则。
 
-## Strict Execution Discipline
+## 克制执行纪律
 
-- **Offline only**: Never claim web search, external database lookup, or external DOIs absent from `/input`.
-- **No source-code inspection**: Do not read `/skills/weekly-skill/prose_shield_router/*.py` or write ad-hoc Python helper scripts; use only the two CLI commands below plus `read_file` and `write_file`.
-- **Editorial word target**: Treat word/character ranges (e.g., `350–500字`, `500–700字`) as natural prose targets—do not spend extra shell calls running word counters.
-- **Faithful scope & locked text**: Preserve authorized locked segments, accurate translations, and documented negative results verbatim in meaning; never distort primary outcomes to sound bolder or more cautious.
-- **Honor input scarcity**: If `/input` has missing or empty materials, never invent data; report concrete gaps honestly and emit an `insufficient_input` status via the CLI.
+- 仅使用 `/input` 内提供的本地材料，严禁联网或声称执行过外部检索。
+- 仅调用下文两条脚本指令及读写文件工具；**严禁**运行 `ls`、`cat`、`wc`、`python3 -c` 等额外探测命令，**严禁**读取本技能 Python 源码或 `SUBMISSION.md`。
+- 题面给出的字数区间（如 `350—500字`、`500—700字`）作为自然编辑目标把握，无需在终端做字符计数。
 
-## Dual-Mode Input & Output Behavior
+## 三步起草与非阻断校核流程
 
-- **Structured Harbor Mode (`case.json` with `output_contract`)**: Populate every declared `output_contract` key directly at the root of `/app/output/result.json` (`<= 22,528 B`), write `/app/output/discussion-draft.md` and `/app/output/evidence-anchor-ledger.csv`, and return ONLY the clean Discussion prose as your final text response.
-- **Natural-Text Mode (`input.json` without `output_contract`)**: Still produce `/app/output/discussion-draft.md`, `/app/output/evidence-anchor-ledger.csv`, and a concise `/app/output/result.json` (with `case_id`, `status: "answered"`, `sources`, `uncertainties`, and `>= 2` `verbatim_quote` items) so all audit gates pass cleanly, then deliver ONLY the clean Discussion prose as your final response.
-
-## Two-Stage M1-Direct Drafting & Verification Workflow
-
-### Stage 1 — Epistemic Indexing & Brief Generation (`index`)
-
-Run the deterministic indexer once to parse `/input` (compatible with both Wenyon `input.json` and Harbor `case.json`), partition materials into the four epistemic tiers, generate `/app/output/evidence-anchor-ledger.csv`, and build a compact briefing pack:
-
+### 第一步：解析材料与提纲分诊（`brief`）
 ```bash
-python3 -B /skills/weekly-skill/bin/shield_cli.py index --input /input --work /app/work --output /app/output
+python3 -B /skills/weekly-skill/scripts/taolun_cli.py brief --input /input --work /app/work --out /app/output
 ```
+该命令只写工作区 `/app/work/source_brief.md`（不预写空的 `/app/output/result.json`）。随后并行读取：
+1. `/app/work/source_brief.md`（提炼的量化锚点、真实边界与阴性结果清单、提纲分诊标签、任务要求与输出契约）
+2. `/input` 下的任务文件（`input.json` 或 `case.json`）及 `materials/` 原始研究记录与提纲全文
 
-Immediately inspect the workspace artifacts in parallel via `read_file`:
-1. `/input/case.json` (or `/input/input.json` if present)
-2. `/app/work/drafting_brief.md` (embeds verbatim `output_contract`, target word count/style, preserved anchors, and flagged defensive spans)
-3. `/app/work/indexed_sources.txt` (canonical text lines for exact verbatim quoting)
+### 第二步：单次直写讨论正文（`/app/output/discussion.md`）
+仅调用一次 `write_file`，将纯净、完整、可直接供作者继续编辑的学术讨论正文写入 **`/app/output/discussion.md`**（无需手动拼接转义 JSON）：
+- 契合指定语种、学术文体与编辑字数范围，结构自然衔接“核心发现与量化对比 → 机制解释与适用条件 → 真实设计边界与阴性结果/功效范围 → 合理后续研究衔接”。
+- **严禁**在正文中出现 JSON 代码块、来源对照表、自评表、修改记录或“核验通过”等元话语。
+- 若 `/input/case.json` 在 `output_contract` 中声明了正文与来源之外的特殊自定义字段，可按需同步写入 `/app/output/result.json`；常规结构化契约与自然正文模式均由第三步自动生成并同步 `/app/output/result.json`。
 
-Avoid redundant directory listings or opening raw JSON index dumps (`shield_index.json`).
-
-### Stage 2 — Direct Artifact Authoring & Non-Destructive Audit (`audit --autofix`)
-
-Write both final deliverables in parallel using `write_file`:
-
-1. **`/app/output/discussion-draft.md`** — Pure, complete, directly editable Discussion prose:
-   - Match the target language, academic register, and editorial word-count window from the task prompt.
-   - Present quantitative findings, intervals, p-values, and mechanisms clearly without apologetic throat-clearing or double hedging.
-   - Preserve every documented design boundary, applicability scope, power window, and negative/neutral result.
-   - Frame unverified collaborator questions strictly as future validation items—never as proven defects.
-   - Exclude all JSON blocks, source tables, revision logs, or self-assessment tables from the prose file.
-
-2. **`/app/output/result.json`** — Machine-readable Harbor contract deliverable (`<= 22 KB` / `22,528 B`):
-   - Set exact `case_id` matching `/input/case.json` (or `/input/input.json`) and `"status": "answered"`.
-   - Place **every key declared in `output_contract` directly at the JSON root** (never wrap them inside a nested `"output_contract"` object), with zero `null`, `""`, `[]`, or `{}` values.
-   - For any contract field typed `{"type": "path", "value": "..."}`, provide the relative path under `/app/output/` (e.g., `discussion-draft.md`, `evidence-anchor-ledger.csv`) and confirm the file exists and is non-empty.
-   - Include `sources`, `uncertainties`, and at least two `verbatim_quote` strings copied directly from `/app/work/indexed_sources.txt`.
-
-Immediately run the non-destructive 8-gate audit (`P1–P8`):
-
+### 第三步：非阻断保真审校与契约生成（`check --autofix`）
 ```bash
-python3 -B /skills/weekly-skill/bin/shield_cli.py audit --input /input --work /app/work --output /app/output --autofix
+python3 -B /skills/weekly-skill/scripts/taolun_cli.py check --autofix --input /input --work /app/work --out /app/output
 ```
+该命令始终以退出码 `0` 返回，绝不覆盖或篡改已写好的正文，也绝不把正常完整稿降级为 `partial`；会自动基于 `/app/output/discussion.md` 生成并同步 `/app/output/result.json`（展开全部 `output_contract` 顶层键、补齐路径文件、设为 `"status": "answered"` 并无损压紧至 `<= 22,528 B`），同时输出非阻断保真告警（`high_alerts` / `advisories`）：
+- 若 `high_alerts` 非空（如遗漏核心数值、删去关键边界或阴性结果、将提纲未核实疑问误写成既定缺陷、正文夹杂 JSON/表格、出现未记载的 `p` 值或外部引用），仅针对告警句定点修补 `/app/output/discussion.md` 后重跑一次 `check --autofix`（最多修补 1 轮）。
+- 若 `high_alerts` 为空，**立即停止一切工具调用**，不得为了凑字数反复微调改写，也不得再重复读取输出文件。
 
-The auditor never overwrites your prose or silently degrades `status` to `partial`. With `--autofix`, it safely hoists mistakenly nested contract keys, snaps `>= 0.90`-similar quotes to exact source substrings, and losslessly compacts non-contract commentary if `result.json` exceeds `22,528 B`.
+## 最终主响应交付规范
 
-### Non-Destructive Audit Gates (`P1–P8`)
-- **`P1` Contract & Prose Hygiene**: Exact `case_id`, completion `status`, all root `output_contract` keys non-empty, existing path artifacts, and zero JSON blocks or source/audit tables inside `discussion-draft.md`.
-- **`P2` Boilerplate Clean**: Zero residual apologetic disclaimers or double-hedging bloat in Discussion prose.
-- **`P3` Numeric Fidelity**: Core measurements preserved from evidence; zero fabricated p-values absent from `/input`.
-- **`P4` Boundary Retention**: Documented design constraints, scale-up scope, power windows, and negative/neutral results preserved.
-- **`P5` Outline Isolation**: Unverified collaborator outline questions never stated as confirmed study defects.
-- **`P6` Quote Grounding**: At least two `verbatim_quote` strings aligned (`>= 0.90`) against `/app/work/indexed_sources.txt`.
-- **`P7` Offline Honesty**: Negation-aware guard blocking fabricated DOIs and online/web retrieval claims across JSON and Markdown.
-- **`P8` 22 KB Cap & Companions**: `/app/output/result.json <= 22,528 B` alongside non-empty `discussion-draft.md` and `evidence-anchor-ledger.csv`.
-
-## Completion & Final Response Handoff
-
-- **If `audit --autofix` returns `"ok": true` and `"failed_gates": []`**: STOP all tool calls immediately. Deliver **ONLY the clean, complete Discussion prose from `/app/output/discussion-draft.md`** as your final response (no JSON wrapper, no source/audit table, no meta-commentary).
-- **If any gate fails (`P1–P8`)**: Inspect `issues`, patch `/app/output/discussion-draft.md` or `/app/output/result.json` directly, and re-run `audit --autofix` until `"ok": true`.
+- **常规成功情形**：最终回复**只输出 `/app/output/discussion.md` 中的完整讨论正文**——不加开场白、不加结束语、不包 JSON 或代码块、不附来源表/自评表、不提文件路径或工具运行结果，确保作者可直接复制进入稿件编辑。
+- **材料缺失或实质冲突情形**：若 `/input` 缺失必要附件、为空或存在无法调和的关键数据冲突，不编造任何实验事实或结果；在 `result.json` 中如实标记 `insufficient_input` 并记录 `uncertainties`，在主响应中简明如实指出具体缺口与可完成范围。

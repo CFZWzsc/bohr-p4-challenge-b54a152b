@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Three-state offline smoke wrapper (normal / missing / empty) for ProseShieldRouter."""
-
+"""Offline three-state smoke-test adapter (--case / --output) for TaolunGuard."""
 from __future__ import annotations
 
-import argparse
 import json
 import sys
 from pathlib import Path
@@ -12,41 +10,42 @@ PKG_ROOT = Path(__file__).resolve().parents[1]
 if str(PKG_ROOT) not in sys.path:
     sys.path.insert(0, str(PKG_ROOT))
 
-from prose_shield_router import ClaimEvidenceIndexer, DraftSyncEmitter
+from taolun_guard import ContractFinalizer, CorpusHarvester, EpistemicRouter  # noqa: E402
 
 
-def _resolve_output_json(raw_output: str) -> Path:
-    target = Path(raw_output)
-    if target.suffix.lower() == ".json":
-        return target
-    return target / "result.json"
+def _extract_args(argv: list[str]) -> tuple[Path, Path]:
+    case_arg = ""
+    out_arg = ""
+    i = 0
+    while i < len(argv):
+        if argv[i] in {"--case", "--input"} and i + 1 < len(argv):
+            case_arg = argv[i + 1]
+            i += 2
+        elif argv[i] in {"--output", "--out"} and i + 1 < len(argv):
+            out_arg = argv[i + 1]
+            i += 2
+        else:
+            i += 1
+    cpath = Path(case_arg) if case_arg else (PKG_ROOT / "samples" / "biochar_field_dw01" / "case.json")
+    opath = Path(out_arg) if out_arg else Path("result.json")
+    return cpath, opath
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Safe 3-state wrapper for ProseShieldRouter.")
-    parser.add_argument("--case", default=None, help="Path to case.json or input.json")
-    parser.add_argument("--input", default=None, help="Path to input directory")
-    parser.add_argument("--work", default=None, help="Optional scratch directory")
-    parser.add_argument("--output", "--out", dest="output", required=True, help="Output result.json path or directory")
-    ns = parser.parse_args(argv)
+    case_path, output_path = _extract_args(list(sys.argv[1:] if argv is None else argv))
+    out_dir = output_path if (output_path.is_dir() or output_path.suffix.lower() != ".json") else output_path.parent
+    result_override = None if (output_path.is_dir() or output_path.suffix.lower() != ".json") else output_path
 
-    out_json = _resolve_output_json(ns.output)
-    source_ref = Path(ns.case or ns.input or "/input")
-
-    indexer = ClaimEvidenceIndexer()
-    emitter = DraftSyncEmitter()
-
-    if not source_ref.exists():
-        empty_corpus = indexer.build_index(source_ref)
-        summary = emitter.emit_scarcity_result(empty_corpus.to_dict(), out_json)
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
-        return 0
-
-    corpus = indexer.build_index(source_ref)
-    if ns.work:
-        emitter.emit_stage1_workspace(corpus, Path(ns.work), out_json.parent)
-    summary = emitter.synthesize_offline_safe_result(corpus, out_json)
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    envelope = CorpusHarvester().harvest_path(case_path)
+    ledger = EpistemicRouter().route(envelope)
+    summary = ContractFinalizer().finalize(
+        out_dir=out_dir,
+        envelope=envelope,
+        ledger=ledger,
+        autofix=True,
+        result_file_override=result_override,
+    )
+    print(json.dumps({"ok": True, "case_id": summary["case_id"], "status": summary["status"], "bytes": summary["result_json_bytes"]}, ensure_ascii=False))
     return 0
 
 
