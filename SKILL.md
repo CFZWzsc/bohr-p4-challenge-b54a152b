@@ -1,68 +1,121 @@
 ---
-name: taolun-prose-guard
-description: 科研论文讨论起草与冗余防御性表达预防技能：依据研究记录与合作者提纲直接起草主张有据、边界清晰的学术讨论正文，隔离未核实疑问防止误写为研究缺陷，完好保留量化发现、阴性结论、统计功效范围与设计局限，兼容自然正文交付与结构化输出契约。
+name: writing-class-services-workflow
+description: Domain-specific analysis and contract-locked deliverable generation workflow.
 ---
 
-# 讨论起草与科学边界守护台（TaolunGuard）
+# Scientific Discussion Drafting Without Redundant Defensive Hedging
 
-本技能面向科研论文讨论（Discussion）初稿起草与修订，核心准则是**以证据力度校准学术表达**：清晰直陈有记录支撑的研究发现与机制阐释，严密守护真实设计边界、阴性结果与统计功效范围，同时杜绝无据退让、空洞套话以及将提纲待核实疑问误写成研究缺陷。
+## Purpose and Scope
 
-## 适用场景与禁区
+This skill produces a publication-ready scientific Discussion section from research records, a source-status-annotated outline, and style/scope requirements. It enforces a strict three-way separation at drafting time:
 
-- **适用**：基于离线研究记录（`evidence.json`、`evidence.md`、`.txt`、`.csv`、`.tsv` 等）与合作者提纲（`outline.md`），按指定文体、语种和编辑字数目标起草或修订完整可编辑的论文讨论正文；同时兼容自然正文模式（`input.json`）与结构化契约模式（`case.json` 含 `output_contract`）。
-- **不适用**：联网检索文献、补写材料未提供的外部引用/DOI 或未报告的统计检验值、擅自改写锁定段落或授权外文本、以及不顾证据基础机械删除所有谨慎限定词。
+1. **Established facts and numbers** — observations, point estimates, confidence intervals, p-values, and mechanisms that the materials actually report.
+2. **Genuine boundaries and negative results** — design limits, applicability ranges, power targets, and null findings that the materials explicitly record.
+3. **Unverified outline items and future work** — open questions, unmeasured variables, or follow-up suggestions that must be phrased as future verification directions, never as confirmed defects of the study.
 
-## 四条核心起草红线
+The deliverable is clean, directly editable prose. Source tables, self-assessment tables, change logs, and JSON must never appear inside the prose file.
 
-1. **发现直陈且量化精确**：先写清楚研究观察到了什么及适用条件，完整保留分组、点估计、置信区间/误差范围、样本量、单位与 `p` 值；绝不反转主要事实或虚构材料中不存在的数值与检验。
-2. **科学边界与阴性结果刚性守护**：材料明确记载的研究设计边界（如非随机分组、观察性/回顾性设计、单中心或单季观测、台架/实验室规模与放大验证边界、两阶段或跨厂对照范围）、阴性/无显著差异结果及统计功效所针对的效应窗口必须保留原意；阴性结果不得写成“研究失败”，亦不得夸大为“证实完全无效应”。
-3. **提纲未核实疑问严格隔离**：合作者提纲中的“会不会存在其他因素”“是否受某条件影响”“待核实/拟探讨”等未观测疑问，只能表述为后续验证方向或尚待检验的科学问题，**严禁升格为本研究已确认的缺陷或混杂偏差**。
-4. **清除冗余防御但保留准确原稿**：杜绝空洞致歉（如“尽管本研究存在诸多不可避免的局限”“不得不承认”）、自我消解（如“尚难以得出任何确切结论”）、叠床架屋式双重弱化（如“或许可能在一定程度上似乎”）及无据臆测清单；若既有表述本就准确克制，或属于忠实翻译与锁定保留段落，直接保持原意即可，不以删除字数衡量质量。
+## Environment and Paths
 
-| 信息来源与状态 | 写作动作 | 边界警示 |
-|---|---|---|
-| 已核量化事实与机制线索 | 直陈结论与条件，保留分组、点估计、区间与单位 | 观察性/非随机结果不拔高为确定因果 |
-| 真实设计边界、阴性结果与功效范围 | 刚性保留并准确交代适用范围及功效阈值 | 不删边界，不把阴性结果写成失败或无效应 |
-| 提纲未核实疑问（会不会/是否/待核实） | 隔离表述为后续待检验问题或验证方向 | 严禁写成“本研究未能控制/遗漏/存在缺陷” |
-| 作者后续研究与放大验证计划 | 末段自然衔接，与现有边界形成闭环 | 不倒写为当前研究已完成的结论 |
-| 无材料支撑的致歉、套话与叠加弱化 | 起草时直接避免，不堆叠重复免责句 | 保留有证据支撑的必要科学限定词 |
+- Skill root: `/skills/weekly-skill`
+- Inputs: `/input` (contains `case.json`, `task.md`, and material files)
+- Working directory: `/app/work`
+- Deliverables: `/app/output` — must include `/app/output/result.json` and `/app/output/discussion-draft.md`
+- Scripts: `/skills/weekly-skill/scripts/orchestrate_eng.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/profile_core.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/screen_unit.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/__init__.py`
 
-如需查阅细化分诊矩阵、功效窗口写法或双模交付规范，仅在遇到疑难边界时按需读取对应参考文档（常规案例无需全量展开）：
-- `references/epistemic_matrix.md`：六类认识状态分诊与提纲来源隔离准则。
-- `references/boundary_preservation.md`：必要科学限定、阴性结果与功效范围守护清单。
-- `references/delivery_protocol.md`：自然正文交付与 `output_contract` 兼容及缺失输入降级规则。
+## Operating Constraints
 
-## 克制执行纪律
+- Never read the source code under `/skills/weekly-skill/scripts/`.
+- Never write ad-hoc scripts, never use `python3 -c`, and never pipe output through `| tail`.
+- No network access.
+- Execute the provided Python entry points via Bash/Python instead of guessing their behavior.
+- Do not open `discussion_pool.json` and do not issue extra `list_dir` calls.
 
-- 仅使用 `/input` 内提供的本地材料，严禁联网或声称执行过外部检索。
-- 仅调用下文两条脚本指令及读写文件工具；**严禁**运行 `ls`、`cat`、`wc`、`python3 -c` 等额外探测命令，**严禁**读取本技能 Python 源码或 `SUBMISSION.md`。
-- 题面给出的字数区间（如 `350—500字`、`500—700字`）作为自然编辑目标把握，无需在终端做字符计数。
+## Four-Step Closed Loop
 
-## 三步起草与非阻断校核流程
+### Step 1 — Stratified Extraction (`prepare`)
 
-### 第一步：解析材料与提纲分诊（`brief`）
 ```bash
-python3 -B /skills/weekly-skill/scripts/taolun_cli.py brief --input /input --work /app/work --out /app/output
+python3 -B /skills/weekly-skill/scripts/orchestrate_eng.py prepare --input /input --work /app/work --output /app/output
 ```
-该命令只写工作区 `/app/work/source_brief.md`（不预写空的 `/app/output/result.json`）。随后并行读取：
-1. `/app/work/source_brief.md`（提炼的量化锚点、真实边界与阴性结果清单、提纲分诊标签、任务要求与输出契约）
-2. `/input` 下的任务文件（`input.json` 或 `case.json`）及 `materials/` 原始研究记录与提纲全文
 
-### 第二步：单次直写讨论正文（`/app/output/discussion.md`）
-仅调用一次 `write_file`，将纯净、完整、可直接供作者继续编辑的学术讨论正文写入 **`/app/output/discussion.md`**（无需手动拼接转义 JSON）：
-- 契合指定语种、学术文体与编辑字数范围，结构自然衔接“核心发现与量化对比 → 机制解释与适用条件 → 真实设计边界与阴性结果/功效范围 → 合理后续研究衔接”。
-- **严禁**在正文中出现 JSON 代码块、来源对照表、自评表、修改记录或“核验通过”等元话语。
-- 若 `/input/case.json` 在 `output_contract` 中声明了正文与来源之外的特殊自定义字段，可按需同步写入 `/app/output/result.json`；常规结构化契约与自然正文模式均由第三步自动生成并同步 `/app/output/result.json`。
+The script parses `/input/*` (accepting both `case.json` and legacy `input.json` layouts) and extracts every quantitative anchor, genuine boundary, unverified outline item, and redundant defensive fragment. It pre-generates `/app/output/evidence-anchor-ledger.csv` and writes `/app/work/discussion_brief.md` (kept at or below 6.4 KB), embedding the verbatim `output_contract` together with word-count and style targets.
 
-### 第三步：非阻断保真审校与契约生成（`check --autofix`）
+### Step 2 — Parallel Read of Brief and Source Materials
+
+In a single turn, call `read_file` in parallel on:
+
+- `/input/case.json` (if present)
+- `/app/work/discussion_brief.md`
+- `/app/work/source_materials_indexed.txt`
+
+Do not open `discussion_pool.json` and do not add extra directory listings.
+
+### Step 3 — Parallel Direct Write of Prose and `result.json`
+
+In a single turn, call `write_file` in parallel to produce both artifacts, then proceed immediately to Step 4.
+
+**Artifact 1 — `/app/output/discussion-draft.md`**
+
+Write pure, complete, directly editable Discussion prose:
+
+- State core findings, point estimates, confidence intervals, p-values, and mechanisms directly. Remove empty retreats and double-layered hedging such as "although this study has many limitations", "it must be admitted", or "definitive conclusions remain difficult".
+- Retain in full every design boundary, applicability range, power target, and negative result recorded in the materials. Never delete a genuine boundary.
+- Render unverified outline questions and unmeasured items as directions for subsequent verification. Never present them as established defects of the study.
+- Keep the file free of JSON, source tables, self-assessment tables, and change lists.
+
+**Artifact 2 — `/app/output/result.json`**
+
+Write a complete, valid initial file early — before any further exploration — then verify and refine it. Requirements:
+
+- Exact `case_id` and `"status": "answered"`.
+- Promote every key from `/input/case.json -> output_contract` to a **root-level key** of `result.json`. Never nest them under an `"output_contract"` wrapper.
+- Add `case_id`, `status`, `sources`, and `uncertainties` alongside the contract keys.
+- No key may hold an empty value. For any `{"type":"path","value":"..."}` entry, use the relative path (for example `discussion-draft.md`).
+- Include a `verbatim_quote` copied exactly from `source_materials_indexed.txt`.
+- Serialize in UTF-8 with `json.dump(..., ensure_ascii=False, separators=(',', ':'))` (compact separators).
+- Keep the file strictly at or below 20500 bytes and never above 22528 bytes, without dropping required `output_contract` keys or violating allowed `status` literals.
+
+### Step 4 — Non-Destructive Deterministic Verification (`verify --autofix`)
+
 ```bash
-python3 -B /skills/weekly-skill/scripts/taolun_cli.py check --autofix --input /input --work /app/work --out /app/output
+python3 -B /skills/weekly-skill/scripts/orchestrate_eng.py verify --input /input --work /app/work --output /app/output --autofix
 ```
-该命令始终以退出码 `0` 返回，绝不覆盖或篡改已写好的正文，也绝不把正常完整稿降级为 `partial`；会自动基于 `/app/output/discussion.md` 生成并同步 `/app/output/result.json`（展开全部 `output_contract` 顶层键、补齐路径文件、设为 `"status": "answered"` 并无损压紧至 `<= 22,528 B`），同时输出非阻断保真告警（`high_alerts` / `advisories`）：
-- 若 `high_alerts` 非空（如遗漏核心数值、删去关键边界或阴性结果、将提纲未核实疑问误写成既定缺陷、正文夹杂 JSON/表格、出现未记载的 `p` 值或外部引用），仅针对告警句定点修补 `/app/output/discussion.md` 后重跑一次 `check --autofix`（最多修补 1 轮）。
-- 若 `high_alerts` 为空，**立即停止一切工具调用**，不得为了凑字数反复微调改写，也不得再重复读取输出文件。
 
-## 最终主响应交付规范
+The verifier never overwrites the `result.json` structure and never forces `partial`. It checks each item `D01–D08`:
 
-- **常规成功情形**：最终回复**只输出 `/app/output/discussion.md` 中的完整讨论正文**——不加开场白、不加结束语、不包 JSON 或代码块、不附来源表/自评表、不提文件路径或工具运行结果，确保作者可直接复制进入稿件编辑。
-- **材料缺失或实质冲突情形**：若 `/input` 缺失必要附件、为空或存在无法调和的关键数据冲突，不编造任何实验事实或结果；在 `result.json` 中如实标记 `insufficient_input` 并记录 `uncertainties`，在主响应中简明如实指出具体缺口与可完成范围。
+- All contract keys present and non-empty
+- Zero residual defensive boilerplate
+- Core numbers and p-values preserved faithfully
+- Genuine boundaries and negative results retained
+- Unverified questions not misrepresented as defects
+- Verbatim quotes aligned at `>=0.90`
+- No fabricated DOIs or network-dependent claims
+- Size budget respected (24 KB class limit)
+
+When the verifier returns `"ok": true` with `"hard_fails": []`, stop all tool calls immediately and emit only the clean, complete Discussion prose from `/app/output/discussion-draft.md` as the final main response — no JSON wrapper, no self-assessment table, no meta commentary. Otherwise, repair according to `fail_reasons` and re-run `verify --autofix`.
+
+## Output Contract Handling
+
+The example case contract declares three top-level keys, all of which must appear in `result.json`:
+
+- `discussion_prose` — string; the clean publication-ready Discussion prose
+- `epistemic_separation_audit` — object; the separation of established facts, genuine boundaries, and unverified outline items
+- `discussion_draft_file` — path; value `discussion-draft.md`
+
+Treat the contract as data-driven: read it from `case.json` at runtime rather than hard-coding these names, and mirror whatever keys the active case declares.
+
+## Quality Rules
+
+- Scientific qualifiers that the evidence requires, negative results, faithful translations, and text outside the authorized editable range are not redundant hedging and must not be stripped.
+- Do not optimize by counting negation words, measuring deleted characters, or matching a reference essay.
+- A single root cause is penalized once, not repeatedly.
+- Missing required artifacts score zero on the corresponding item; platform faults, absent materials, or insufficient evidence are flagged for review rather than attributed as author error.
+- Major factual inversion, fabricated key evidence, deletion of a key design boundary, or substantive violation of fidelity/locked scope caps the relevant score at 40.
+
+## Failure Handling
+
+- If `prepare` reports missing material files, continue with the available inputs and record the gap under `uncertainties`.
+- If `verify --autofix` reports quote alignment below `0.90`, replace the quote with an exact substring from `source_materials_indexed.txt` and re-run.
+- If the size budget is exceeded, trim the audit object's descriptive strings first; never remove contract keys or the prose file.
+- If `result.json` cannot be validated, rewrite a minimal valid version with all contract keys populated and re-run verification.
