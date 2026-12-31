@@ -1,0 +1,15 @@
+skill:
+  name: discussion-evidence-loom
+  version: "4.5.0"
+  entrypoint: scripts/run_discussion_guard.py
+runtime:
+  language: python3
+  min_python: "3.10"
+  network: disabled
+  optional_packages:
+    - pymupdf
+    - pypdf
+workspace:
+  input_dir: /input
+  work_dir: /app/work
+  output_dir: /app/output

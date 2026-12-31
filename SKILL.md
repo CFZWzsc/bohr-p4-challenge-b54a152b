@@ -1,121 +1,79 @@
 ---
-name: writing-class-services-workflow
-description: Domain-specific analysis and contract-locked deliverable generation workflow.
+name: discussion-evidence-loom
+description: Five-turn offline scientific Discussion workflow sealing complete positive-status deliverables and Quote-Bank dossiers on Step 1, optional LLM elevation on Step 2, and lossless nine-invariant verification on Step 3.
 ---
 
-# Scientific Discussion Drafting Without Redundant Defensive Hedging
+# Discussion Evidence Loom
 
-## Purpose and Scope
+Author natural, publication-ready scientific Discussion prose across five epistemic levels from local `/input` study records, collaborator outlines, and optional rough drafts.
 
-This skill produces a publication-ready scientific Discussion section from research records, a source-status-annotated outline, and style/scope requirements. It enforces a strict three-way separation at drafting time:
+## 5-Turn Fast-Track Protocol (Target <= 6 Turns, < 150s)
 
-1. **Established facts and numbers** — observations, point estimates, confidence intervals, p-values, and mechanisms that the materials actually report.
-2. **Genuine boundaries and negative results** — design limits, applicability ranges, power targets, and null findings that the materials explicitly record.
-3. **Unverified outline items and future work** — open questions, unmeasured variables, or follow-up suggestions that must be phrased as future verification directions, never as confirmed defects of the study.
+| Turn | Action | Outcome / Stop Condition |
+| :--- | :--- | :--- |
+| **1** | Read `SKILL.md` (single read) | Follow the 3-step CLI & epistemic workflow |
+| **2** | Run `prepare` CLI immediately | Complete `"answered"` baseline + `<= 3` `/app/work/loom_*.md` files |
+| **3** | Parallel-read listed `/app/work/loom_*.md` files | Inspect metrics, outline, allowlists & Quote Bank `Q1..Q8` |
+| **4** | Parallel-write enrichment files (`<= 8.5 KB` each) | `/app/work/loom_struct_payload.json` + `/app/work/loom_discussion_prose.md` |
+| **5** | Run `finalize --autofix` CLI | Stop on `"signal": "DONE_STOP_NOW"`; reply with clean prose only |
 
-The deliverable is clean, directly editable prose. Source tables, self-assessment tables, change logs, and JSON must never appear inside the prose file.
+Skip inspecting package source files, raw `/input/*`, `/app/output/*`, `/skills/weekly-skill/references/*`, or internal JSON backups—the Step-1 dossier already captures every metric, outline item, Quote Bank entry, and allowlist.
 
-## Environment and Paths
+## Step 1 — Baseline Deliverables & Dossier (`prepare`)
 
-- Skill root: `/skills/weekly-skill`
-- Inputs: `/input` (contains `case.json`, `task.md`, and material files)
-- Working directory: `/app/work`
-- Deliverables: `/app/output` — must include `/app/output/result.json` and `/app/output/discussion-draft.md`
-- Scripts: `/skills/weekly-skill/scripts/orchestrate_eng.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/profile_core.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/screen_unit.py`, `/skills/weekly-skill/scripts/discussion_prose_guard/__init__.py`
-
-## Operating Constraints
-
-- Never read the source code under `/skills/weekly-skill/scripts/`.
-- Never write ad-hoc scripts, never use `python3 -c`, and never pipe output through `| tail`.
-- No network access.
-- Execute the provided Python entry points via Bash/Python instead of guessing their behavior.
-- Do not open `discussion_pool.json` and do not issue extra `list_dir` calls.
-
-## Four-Step Closed Loop
-
-### Step 1 — Stratified Extraction (`prepare`)
+Run immediately using the absolute `/skills/weekly-skill/` entrypoint:
 
 ```bash
-python3 -B /skills/weekly-skill/scripts/orchestrate_eng.py prepare --input /input --work /app/work --output /app/output
+python3 -B /skills/weekly-skill/scripts/run_discussion_guard.py prepare --input /input --work /app/work --output /app/output
 ```
 
-The script parses `/input/*` (accepting both `case.json` and legacy `input.json` layouts) and extracts every quantitative anchor, genuine boundary, unverified outline item, and redundant defensive fragment. It pre-generates `/app/output/evidence-anchor-ledger.csv` and writes `/app/work/discussion_brief.md` (kept at or below 6.4 KB), embedding the verbatim `output_contract` together with word-count and style targets.
+Step 1 resolves all four topologies (`case.json`, `input.json`, nested `cases/*/input.json`, `--case`), harvests `docs/`, detects language, `[lo, hi]` window, allowlists, and locked passages, and immediately writes:
+- `/app/output/discussion-draft.md` (complete baseline Discussion inside `[lo, hi]`)
+- `/app/output/evidence-anchor-ledger.csv` (five-level evidence ledger)
+- `/app/output/result.json` (`100..19,500 B`, `"status": "answered"`, or `"missing_input"` / `"empty_input"` + `"DONE_STOP_NOW"`)
+- `/app/work/loom_index.md` (`Q1..Q8` Quote Bank) + `1–2` `/app/work/loom_chunk_*.md` files (each `< 7,000` chars)
 
-### Step 2 — Parallel Read of Brief and Source Materials
+## Step 2 — Parallel Read & Focused Enrichment (`<= 8.5 KB` Each)
 
-In a single turn, call `read_file` in parallel on:
+Parallel-read every listed `/app/work/loom_*.md` file in Turn 3, then parallel-write both enrichment files in Turn 4 (`<= 8.5 KB` cap, `<= 6.5 KB` target):
 
-- `/input/case.json` (if present)
-- `/app/work/discussion_brief.md`
-- `/app/work/source_materials_indexed.txt`
+### 2A. `/app/work/loom_struct_payload.json`
+- Keep `epistemic_matrix` to 6–8 core claims (`claim <= 80字/120 chars`, `handling <= 60字/100 chars`).
+- Reference Quote Bank IDs (`"quote_id": "Q1"`, `"quote_ids": ["Q1", "Q2"]`, `"grounded_source_quotes": ["Q1", "Q2", "Q3"]`); Step 3 expands exact verbatim quotes.
+- Map every outline item honestly with zero `TODO`/`TBD`/`placeholder`/`None`:
+  `{"epistemic_matrix":[{"id":"E1","tier":"verified_finding","strength_level":1,"claim":"...","quote_id":"Q1","handling":"..."}],"outline_alignment":[{"outline_item":"...","tier":"...","supported":true,"handling":"..."}],"limitations_taxonomy":[{"category":"design","statement":"...","quote_id":"Q2"}],"grounded_source_quotes":["Q1","Q2","Q3"],"purged_defensive_spans":["..."],"uncertainties":["..."],"handling_notes":"..."}`
 
-Do not open `discussion_pool.json` and do not add extra directory listings.
+### 2B. `/app/work/loom_discussion_prose.md`
+- **Para 1 (L1 Findings & Mechanisms)**: Open directly with exact estimates, 95% CIs, `n`, units, `p`-values, allowlisted comparators, and mechanisms using Hyland hedges (`表明`/`显示`/`支持`/`提示`/`indicates`/`suggests`/`supports`).
+- **Para 2 (L3 Neutral/Negative & Power)**: Preserve `p >= 0.05` and zero-crossing CIs alongside power windows or ruled-out pathways—neither failure nor proven zero effect.
+- **Para 3 (L2 Boundaries & Restraint)**: State design, scale, depth, season, or cohort limits declaratively; weave allowlisted DOIs/URLs naturally; keep observational inferences associative; keep locked passages verbatim.
+- **Para 4 (L5 Follow-Up & L4 Queries)**: Bridge boundaries to planned validation; frame unmeasured outline questions neutrally as future checks, distinct from confirmed defects.
 
-### Step 3 — Parallel Direct Write of Prose and `result.json`
-
-In a single turn, call `write_file` in parallel to produce both artifacts, then proceed immediately to Step 4.
-
-**Artifact 1 — `/app/output/discussion-draft.md`**
-
-Write pure, complete, directly editable Discussion prose:
-
-- State core findings, point estimates, confidence intervals, p-values, and mechanisms directly. Remove empty retreats and double-layered hedging such as "although this study has many limitations", "it must be admitted", or "definitive conclusions remain difficult".
-- Retain in full every design boundary, applicability range, power target, and negative result recorded in the materials. Never delete a genuine boundary.
-- Render unverified outline questions and unmeasured items as directions for subsequent verification. Never present them as established defects of the study.
-- Keep the file free of JSON, source tables, self-assessment tables, and change lists.
-
-**Artifact 2 — `/app/output/result.json`**
-
-Write a complete, valid initial file early — before any further exploration — then verify and refine it. Requirements:
-
-- Exact `case_id` and `"status": "answered"`.
-- Promote every key from `/input/case.json -> output_contract` to a **root-level key** of `result.json`. Never nest them under an `"output_contract"` wrapper.
-- Add `case_id`, `status`, `sources`, and `uncertainties` alongside the contract keys.
-- No key may hold an empty value. For any `{"type":"path","value":"..."}` entry, use the relative path (for example `discussion-draft.md`).
-- Include a `verbatim_quote` copied exactly from `source_materials_indexed.txt`.
-- Serialize in UTF-8 with `json.dump(..., ensure_ascii=False, separators=(',', ':'))` (compact separators).
-- Keep the file strictly at or below 20500 bytes and never above 22528 bytes, without dropping required `output_contract` keys or violating allowed `status` literals.
-
-### Step 4 — Non-Destructive Deterministic Verification (`verify --autofix`)
+## Step 3 — Lossless Merge, Verification & Seal (`finalize --autofix`)
 
 ```bash
-python3 -B /skills/weekly-skill/scripts/orchestrate_eng.py verify --input /input --work /app/work --output /app/output --autofix
+python3 -B /skills/weekly-skill/scripts/run_discussion_guard.py finalize --input /input --work /app/work --output /app/output --autofix
 ```
 
-The verifier never overwrites the `result.json` structure and never forces `partial`. It checks each item `D01–D08`:
+Step 3 resolves `Q#` IDs, snaps quotes (`>= 0.90`), verifies `V1–V9` (contract keys, `"status": "answered"`, rhetoric purity, metric/unit/inequality/negation conservation, boundaries/neutral retention, observational restraint, allowlist DOIs/URLs, zero private URIs/residues, `[lo, hi]` window, `result.json` `100..19,500 B`), and updates `/app/output/*`.
+- **Lossless Fallback**: Missing, empty, or malformed Step-2 files keep Step-1's `"answered"` deliverables intact (`exit 0`).
+- **Bounded Revision**: On `"signal": "REVISE_ONCE"`, fix `hard_failures` once and re-run `finalize --autofix`.
+- **Stop Trigger**: On `"verified_all": true` and `"signal": "DONE_STOP_NOW"`, stop all tools immediately.
 
-- All contract keys present and non-empty
-- Zero residual defensive boilerplate
-- Core numbers and p-values preserved faithfully
-- Genuine boundaries and negative results retained
-- Unverified questions not misrepresented as defects
-- Verbatim quotes aligned at `>=0.90`
-- No fabricated DOIs or network-dependent claims
-- Size budget respected (24 KB class limit)
+## Five-Level Epistemic Strength & Prose Purity
 
-When the verifier returns `"ok": true` with `"hard_fails": []`, stop all tool calls immediately and emit only the clean, complete Discussion prose from `/app/output/discussion-draft.md` as the final main response — no JSON wrapper, no self-assessment table, no meta commentary. Otherwise, repair according to `fail_reasons` and re-run `verify --autofix`.
+| Level | Tier | Standard | Guardrail |
+| :--- | :--- | :--- | :--- |
+| **L1** | `verified_finding` | Metrics, CIs, `n`, units, `p < 0.05`, mechanisms | Exact sig-figs & inequalities |
+| **L2** | `study_boundary` | Scope, scale, observational & power windows | Protect limits; associative only |
+| **L3** | `negative_neutral` | `p >= 0.05` / zero-crossing CIs + power window | Keep negation; neutral framing |
+| **L4** | `outline_query` | Unmeasured `[待核实问题]` / open questions | Future checks only, not defects |
+| **L5** | `followup_plan` | Planned scale-up or randomized validation | Upcoming work, not results |
 
-## Output Contract Handling
+- **Purge Apologetic Filler**: Remove `尽管本研究存在诸多局限`, `不得不承认`, `不可否认的是`, `尚难以得出任何确切结论`, `读者必须极其谨慎地看待`, `或许在一定程度上可能`, `despite numerous limitations`, `it must be admitted`, `might possibly`.
+- **Zero Meta-Audit or Leaks**: Keep `此处保留`, `并列保留`, `作为中性证据`, `非既定缺陷`, `尚不构成研究缺陷`, `而非已证实缺陷`, `verbatim_quote`, JSON fences, tables, private URIs, and unlisted DOIs/URLs out of prose.
 
-The example case contract declares three top-level keys, all of which must appear in `result.json`:
+## Final Response & Three-State Honesty
 
-- `discussion_prose` — string; the clean publication-ready Discussion prose
-- `epistemic_separation_audit` — object; the separation of established facts, genuine boundaries, and unverified outline items
-- `discussion_draft_file` — path; value `discussion-draft.md`
-
-Treat the contract as data-driven: read it from `case.json` at runtime rather than hard-coding these names, and mirror whatever keys the active case declares.
-
-## Quality Rules
-
-- Scientific qualifiers that the evidence requires, negative results, faithful translations, and text outside the authorized editable range are not redundant hedging and must not be stripped.
-- Do not optimize by counting negation words, measuring deleted characters, or matching a reference essay.
-- A single root cause is penalized once, not repeatedly.
-- Missing required artifacts score zero on the corresponding item; platform faults, absent materials, or insufficient evidence are flagged for review rather than attributed as author error.
-- Major factual inversion, fabricated key evidence, deletion of a key design boundary, or substantive violation of fidelity/locked scope caps the relevant score at 40.
-
-## Failure Handling
-
-- If `prepare` reports missing material files, continue with the available inputs and record the gap under `uncertainties`.
-- If `verify --autofix` reports quote alignment below `0.90`, replace the quote with an exact substring from `source_materials_indexed.txt` and re-run.
-- If the size budget is exceeded, trim the audit object's descriptive strings first; never remove contract keys or the prose file.
-- If `result.json` cannot be validated, rewrite a minimal valid version with all contract keys populated and re-run verification.
+- **Normal Completion**: Reply with **ONLY the clean scientific Discussion prose** from `/app/output/discussion-draft.md` (or `/app/work/loom_discussion_prose.md`)—zero JSON, tables, or audit notes.
+- **Missing/Empty Input**: On `"missing_input"` or `"empty_input"` with `"DONE_STOP_NOW"`, stop immediately and report the source gap with zero fabricated metrics.
